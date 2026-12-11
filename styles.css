@@ -1,0 +1,151 @@
+/* ==========================================================================
+   EV Charging Founders Financing Calculator — Styles
+   ========================================================================== */
+
+:root {
+  --brand-600: #059669;
+  --brand-700: #047857;
+  --track-bg: #e2e8f0;
+  --surface-border: rgba(226, 232, 240, 0.9);
+}
+
+body {
+  background-image: radial-gradient(circle at 85% 0%, rgba(16, 185, 129, 0.06), transparent 42%),
+                    radial-gradient(circle at 15% 5%, rgba(14, 165, 233, 0.04), transparent 38%);
+  background-attachment: fixed;
+}
+
+.surface-card {
+  background-color: #ffffff;
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -12px rgba(15, 23, 42, 0.07);
+}
+
+.kpi-card {
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kpi-card [dir="ltr"] {
+  text-align: right;
+}
+
+.kpi-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.09);
+}
+
+/* Tab Navigation Buttons */
+.tab-btn {
+  color: #475569;
+  background-color: transparent;
+}
+
+.tab-btn:hover:not(.active) {
+  color: #0f172a;
+  background-color: rgba(255, 255, 255, 0.55);
+}
+
+.tab-btn.active {
+  color: #0f172a;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* 3-Way Compensation Toggle Buttons */
+.comp-btn {
+  color: #475569;
+  background-color: transparent;
+}
+
+.comp-btn:hover:not(.active) {
+  color: #0f172a;
+}
+
+.comp-btn.active {
+  color: #065f46;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* Remove default number input spin buttons for cleaner mobile UX */
+.num-input::-webkit-outer-spin-button,
+.num-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.num-input {
+  -moz-appearance: textfield;
+}
+
+/* Custom Touch-Friendly RTL Range Slider */
+.rtl-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--track-bg);
+  outline: none;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.rtl-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2.5px solid var(--brand-600);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+}
+
+.rtl-range::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+  border-color: var(--brand-700);
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
+}
+
+.rtl-range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+  background: #ecfdf5;
+}
+
+.rtl-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2.5px solid var(--brand-600);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.rtl-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+}
+
+/* Slightly larger touch target on touchscreens */
+@media (pointer: coarse) {
+  .rtl-range {
+    height: 10px;
+  }
+  .rtl-range::-webkit-slider-thumb {
+    width: 26px;
+    height: 26px;
+  }
+  .rtl-range::-moz-range-thumb {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* Toast visible state */
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

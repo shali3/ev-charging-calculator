@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מחשבון מימון עמדות טעינה EV | מייסדים ודיירי הבניין</title>
+  <meta name="description" content="מחשבון אינטראקטיבי לבחינת מודלי מימון והחזר למייסדי תשתית טעינת רכבים חשמליים בבניין מגורים בן 69 דירות בתל אביב." />
+
+  <!-- Open Graph for clean WhatsApp link previews -->
+  <meta property="og:title" content="מחשבון מימון עמדות טעינה לרכב חשמלי" />
+  <meta property="og:description" content="השוואת מודלי מימון והחזר למייסדים — החזר ממצטרפים חדשים, החזר חודשי מהוועד, ומימון משולב עם קרן הקמה." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="he_IL" />
+
+  <!-- Favicon (inline SVG EV bolt) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M36 12L18 35h13l-3 17 18-23H33l3-17z' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Heebo & Assistant -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700&family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'Assistant', 'system-ui', '-apple-system', 'sans-serif'],
+            body: ['Assistant', 'Heebo', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            slatex: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              500: '#64748b',
+              600: '#475569',
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-slatex-50 text-slatex-900 font-sans antialiased min-h-screen selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slatex-200/80 sticky top-0 z-30 backdrop-blur-md bg-white/95">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-brand-600/20" aria-hidden="true">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slatex-900 leading-tight truncate">
+            מחשבון מימון עמדות טעינה EV
+          </h1>
+          <p class="text-xs sm:text-sm text-slatex-500 font-body truncate">
+            סימולטור מודלי החזר למייסדים • תל אביב
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+        <button
+          id="btn-reset"
+          type="button"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slatex-600 bg-slatex-100 hover:bg-slatex-200/80 active:scale-[0.98] rounded-xl transition cursor-pointer"
+          title="איפוס לערכי ברירת המחדל"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>איפוס</span>
+        </button>
+
+        <button
+          id="btn-share"
+          type="button"
+          class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-slatex-900 hover:bg-slatex-800 active:scale-[0.98] rounded-xl shadow-sm transition cursor-pointer"
+        >
+          <svg id="share-icon-copy" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+          </svg>
+          <svg id="share-icon-check" class="w-4 h-4 shrink-0 hidden text-brand-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span id="share-btn-text">העתק קישור עם הנתונים הנוכחיים</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-6">
+
+    <!-- Section 1: Global Parameters Bar -->
+    <section aria-label="נתוני יסוד של הפרויקט" class="surface-card rounded-2xl p-4 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slatex-100">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slatex-900">נתוני יסוד של הבניין והפרויקט</h2>
+          <p class="text-xs text-slatex-500 font-body mt-0.5">משפיעים בזמן אמת על כל מודלי החישוב</p>
+        </div>
+
+        <!-- Live Summary Pill -->
+        <div class="inline-flex items-center gap-2.5 bg-brand-50 border border-brand-200/80 text-brand-900 px-3.5 py-2 rounded-full">
+          <span class="text-xs sm:text-sm font-medium text-brand-800">עלות ראשונית למייסד:</span>
+          <span id="global-upfront-pill" class="text-sm sm:text-base font-extrabold tabular-nums text-brand-700" dir="ltr">₪5,000</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+        <!-- Project Cost -->
+        <div class="md:col-span-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="projectCost-num" class="text-sm font-semibold text-slatex-800">
+              עלות הקמת שלב א'
+            </label>
+            <div class="relative flex items-center">
+              <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">₪</span>
+              <input
+                id="projectCost-num"
+                type="number"
+                min="30000"
+                max="150000"
+                step="5000"
+                value="60000"
+                class="num-input w-28 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-slatex-50 border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition"
+                dir="ltr"
+              />
+            </div>
+          </div>
+          <input
+            id="projectCost-range"
+            type="range"
+            min="30000"
+            max="150000"
+            step="5000"
+            value="60000"
+            class="rtl-range w-full"
+            aria-label="סליידר עלות הקמת שלב א'"
+          />
+          <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+            <span>₪150,000</span>
+            <span>₪30,000</span>
+          </div>
+        </div>
+
+        <!-- Number of Founders -->
+        <div class="md:col-span-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="numFounders-num" class="text-sm font-semibold text-slatex-800">
+              מספר מייסדים
+            </label>
+            <div class="relative flex items-center">
+              <input
+                id="numFounders-num"
+                type="number"
+                min="5"
+                max="30"
+                step="1"
+                value="12"
+                class="num-input w-20 px-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-slatex-50 border border-slatex-200 rounded-lg text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition"
+                dir="ltr"
+              />
+            </div>
+          </div>
+          <input
+            id="numFounders-range"
+            type="range"
+            min="5"
+            max="30"
+            step="1"
+            value="12"
+            class="rtl-range w-full"
+            aria-label="סליידר מספר מייסדים"
+          />
+          <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+            <span>30</span>
+            <span>5</span>
+          </div>
+        </div>
+
+        <!-- Total Apartments -->
+        <div class="md:col-span-3">
+          <div class="bg-slatex-50 border border-slatex-200/90 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <label for="totalApartments-num" class="block text-xs font-semibold text-slatex-700">
+                סה"כ דירות בבניין
+              </label>
+              <span id="available-apts-hint" class="block text-[11px] text-slatex-500 mt-0.5">
+                57 דירות פוטנציאליות
+              </span>
+            </div>
+            <input
+              id="totalApartments-num"
+              type="number"
+              min="10"
+              max="300"
+              step="1"
+              value="69"
+              class="num-input w-16 px-2 py-1.5 text-sm font-bold text-slatex-900 bg-white border border-slatex-200 rounded-lg text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition"
+              dir="ltr"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Navigation Tabs -->
+    <nav aria-label="בחירת מודל מימון" class="bg-slatex-200/60 p-1.5 rounded-2xl grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+      <button
+        id="tab-btn-joiners"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-joiners"
+        data-tab="joiners"
+        class="tab-btn active flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl text-sm font-bold transition cursor-pointer"
+      >
+        <span>החזר ממצטרפים חדשים</span>
+        <span class="tab-badge text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-100 text-brand-800">מועדף</span>
+      </button>
+
+      <button
+        id="tab-btn-committee"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-committee"
+        data-tab="committee"
+        class="tab-btn flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl text-sm font-semibold transition cursor-pointer"
+      >
+        <span>החזר חודשי קבוע מהוועד</span>
+      </button>
+
+      <button
+        id="tab-btn-hybrid"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-hybrid"
+        data-tab="hybrid"
+        class="tab-btn flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl text-sm font-semibold transition cursor-pointer"
+      >
+        <span>מימון משולב (קרן הקמה + מייסדים)</span>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: החזר ממצטרפים חדשים (המועדף)                                 -->
+    <!-- =================================================================== -->
+    <section id="panel-joiners" role="tabpanel" aria-labelledby="tab-btn-joiners" class="tab-panel space-y-5">
+
+      <!-- Tab 1 Controls -->
+      <div class="surface-card rounded-2xl p-4 sm:p-6 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slatex-900">מודל 1: החזר ממצטרפים חדשים</h2>
+            <p class="text-xs sm:text-sm text-slatex-500 font-body mt-0.5">
+              המייסדים מממנים את שלב א', וכל דייר שמצטרף בהמשך משלם דמי השתתפות המחזירים את ההלוואה למייסדים — ולאחר האיזון, העודף נצבר בקרן השדרוג של הבניין.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Joiner Fee -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t1-joinerFee-num" class="text-sm font-semibold text-slatex-800">
+                דמי השתתפות למצטרף חדש
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">₪</span>
+                <input
+                  id="t1-joinerFee-num"
+                  type="number"
+                  min="1000"
+                  max="6000"
+                  step="250"
+                  value="2500"
+                  class="num-input w-24 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-slatex-50 border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition"
+                  dir="ltr"
+                />
+              </div>
+            </div>
+            <input
+              id="t1-joinerFee-range"
+              type="range"
+              min="1000"
+              max="6000"
+              step="250"
+              value="2500"
+              class="rtl-range w-full"
+              aria-label="דמי השתתפות למצטרף חדש"
+            />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>₪6,000</span>
+              <span>₪1,000</span>
+            </div>
+          </div>
+
+          <!-- Joiners Per Year -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t1-joinersPerYear-num" class="text-sm font-semibold text-slatex-800">
+                קצב מצטרפים צפוי בשנה
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input
+                  id="t1-joinersPerYear-num"
+                  type="number"
+                  min="1"
+                  max="15"
+                  step="1"
+                  value="6"
+                  class="num-input w-20 px-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-slatex-50 border border-slatex-200 rounded-lg text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition"
+                  dir="ltr"
+                />
+                <span class="text-xs text-slatex-500">לשנה</span>
+              </div>
+            </div>
+            <input
+              id="t1-joinersPerYear-range"
+              type="range"
+              min="1"
+              max="15"
+              step="1"
+              value="6"
+              class="rtl-range w-full"
+              aria-label="קצב מצטרפים צפוי בשנה"
+            />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>15</span>
+              <span>1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Way Compensation Toggle (Tab 1) -->
+        <div class="pt-4 border-t border-slatex-100 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-sm font-semibold text-slatex-800 block">מנגנון פיצוי למייסדים</span>
+              <span class="text-xs text-slatex-500 font-body">תגמול על הקדמת המימון ולקיחת הסיכון הראשוני</span>
+            </div>
+            <div class="comp-toggle inline-grid grid-cols-3 bg-slatex-100 p-1 rounded-xl gap-1 w-full sm:w-auto" role="radiogroup" aria-label="סוג פיצוי למייסדים - מודל 1">
+              <button type="button" data-tab="t1" data-comp="none" class="comp-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">ללא פיצוי</button>
+              <button type="button" data-tab="t1" data-comp="fixed" class="comp-btn active px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">סכום קבוע (₪)</button>
+              <button type="button" data-tab="t1" data-comp="interest" class="comp-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">ריבית שנתית (%)</button>
+            </div>
+          </div>
+
+          <!-- Conditional Fixed Comp Input -->
+          <div id="t1-comp-fixed-wrap" class="bg-slatex-50 border border-slatex-200/80 rounded-xl p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t1-fixedComp-num" class="text-sm font-medium text-slatex-800">סכום פיצוי קבוע למייסד</label>
+              <div class="relative flex items-center">
+                <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">₪</span>
+                <input id="t1-fixedComp-num" type="number" min="0" max="1000" step="50" value="250" class="num-input w-24 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-white border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600" dir="ltr" />
+              </div>
+            </div>
+            <input id="t1-fixedComp-range" type="range" min="0" max="1000" step="50" value="250" class="rtl-range w-full" aria-label="סכום פיצוי קבוע למייסד" />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>₪1,000</span>
+              <span>₪0</span>
+            </div>
+          </div>
+
+          <!-- Conditional Annual Rate Input -->
+          <div id="t1-comp-interest-wrap" class="hidden bg-slatex-50 border border-slatex-200/80 rounded-xl p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t1-annualRate-num" class="text-sm font-medium text-slatex-800">שיעור ריבית שנתית (מחושב על מח"מ ההלוואה)</label>
+              <div class="relative flex items-center">
+                <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">%</span>
+                <input id="t1-annualRate-num" type="number" min="0" max="15" step="0.5" value="5" class="num-input w-24 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-white border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600" dir="ltr" />
+              </div>
+            </div>
+            <input id="t1-annualRate-range" type="range" min="0" max="15" step="0.5" value="5" class="rtl-range w-full" aria-label="שיעור ריבית שנתית" />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>15%</span>
+              <span>0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 1 Alert Banner (contextual warnings/insights) -->
+      <div id="t1-alert" class="hidden rounded-xl px-4 py-3 text-sm font-medium border"></div>
+
+      <!-- Tab 1 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">הלוואה נטו למייסד</p>
+          <p id="t1-kpi-loan" class="text-xl sm:text-2xl font-extrabold text-slatex-900 tabular-nums mt-1.5" dir="ltr">₪2,500</p>
+          <p id="t1-kpi-loan-sub" class="text-[11px] text-slatex-500 font-body mt-1">מעבר לדמי המצטרף</p>
+        </article>
+
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">סה"כ החזר למייסד</p>
+          <p id="t1-kpi-payback" class="text-xl sm:text-2xl font-extrabold text-brand-700 tabular-nums mt-1.5" dir="ltr">₪2,750</p>
+          <p id="t1-kpi-payback-sub" class="text-[11px] text-slatex-500 font-body mt-1">כולל ₪250 פיצוי</p>
+        </article>
+
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">עלות נטו סופית למייסד</p>
+          <p id="t1-kpi-net" class="text-xl sm:text-2xl font-extrabold text-slatex-900 tabular-nums mt-1.5" dir="ltr">₪2,250</p>
+          <p id="t1-kpi-net-sub" class="text-[11px] text-slatex-500 font-body mt-1">לאחר השלמת ההחזר</p>
+        </article>
+
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">מצטרפים וזמן לאיזון</p>
+          <p id="t1-kpi-time" class="text-xl sm:text-2xl font-extrabold text-slatex-900 tabular-nums mt-1.5">14 מצטרפים</p>
+          <p id="t1-kpi-time-sub" class="text-[11px] text-brand-700 font-semibold mt-1">28 חודשים (כ-2.3 שנים)</p>
+        </article>
+      </div>
+
+      <!-- Tab 1 Chart -->
+      <div class="surface-card rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slatex-900">החזר מצטבר למייסד לפי מספר מצטרפים</h3>
+            <p id="t1-chart-subtitle" class="text-xs text-slatex-500 font-body mt-0.5">
+              הקו המקווקו מסמן את השלמת ההחזר למייסדים; העמודות בכתום מציגות עודף שמועבר לקרן שדרוג הבניין.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-slatex-600">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm bg-brand-600"></span>
+              החזר למייסד
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>
+              עודף לקרן שדרוג
+            </span>
+          </div>
+        </div>
+        <div class="chart-container relative h-64 sm:h-80 w-full">
+          <canvas id="chart-joiners"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: החזר חודשי קבוע מהוועד                                       -->
+    <!-- =================================================================== -->
+    <section id="panel-committee" role="tabpanel" aria-labelledby="tab-btn-committee" class="tab-panel hidden space-y-5">
+
+      <!-- Tab 2 Controls -->
+      <div class="surface-card rounded-2xl p-4 sm:p-6 space-y-6">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slatex-900">מודל 2: החזר חודשי קבוע מהוועד</h2>
+          <p class="text-xs sm:text-sm text-slatex-500 font-body mt-0.5">
+            קופת הוועד מחזירה למייסדים את עודף ההשקעה (מעבר לחלק ההוגן) בתשלום חודשי קבוע וידוע מראש — ללא תלות בקצב הצטרפות דיירים חדשים.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Target Share -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t2-targetShare-num" class="text-sm font-semibold text-slatex-800">
+                חלק הוגן למייסד
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">₪</span>
+                <input
+                  id="t2-targetShare-num"
+                  type="number"
+                  min="1000"
+                  max="6000"
+                  step="250"
+                  value="2500"
+                  class="num-input w-24 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-slatex-50 border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition"
+                  dir="ltr"
+                />
+              </div>
+            </div>
+            <input
+              id="t2-targetShare-range"
+              type="range"
+              min="1000"
+              max="6000"
+              step="250"
+              value="2500"
+              class="rtl-range w-full"
+              aria-label="חלק הוגן למייסד"
+            />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>₪6,000</span>
+              <span>₪1,000</span>
+            </div>
+          </div>
+
+          <!-- Monthly Payback -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t2-monthlyPayback-num" class="text-sm font-semibold text-slatex-800">
+                החזר חודשי למייסד
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">₪</span>
+                <input
+                  id="t2-monthlyPayback-num"
+                  type="number"
+                  min="50"
+                  max="500"
+                  step="25"
+                  value="100"
+                  class="num-input w-24 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-slatex-50 border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition"
+                  dir="ltr"
+                />
+              </div>
+            </div>
+            <input
+              id="t2-monthlyPayback-range"
+              type="range"
+              min="50"
+              max="500"
+              step="25"
+              value="100"
+              class="rtl-range w-full"
+              aria-label="החזר חודשי למייסד"
+            />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>₪500</span>
+              <span>₪50</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Way Compensation Toggle (Tab 2) -->
+        <div class="pt-4 border-t border-slatex-100 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-sm font-semibold text-slatex-800 block">מנגנון פיצוי / ריבית</span>
+              <span class="text-xs text-slatex-500 font-body">בריבית שנתית מחושב לוח סילוקין שפיצר חודשי מדויק</span>
+            </div>
+            <div class="comp-toggle inline-grid grid-cols-3 bg-slatex-100 p-1 rounded-xl gap-1 w-full sm:w-auto" role="radiogroup" aria-label="סוג פיצוי למייסדים - מודל 2">
+              <button type="button" data-tab="t2" data-comp="none" class="comp-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">ללא פיצוי</button>
+              <button type="button" data-tab="t2" data-comp="fixed" class="comp-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">סכום קבוע (₪)</button>
+              <button type="button" data-tab="t2" data-comp="interest" class="comp-btn active px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">ריבית שנתית (%)</button>
+            </div>
+          </div>
+
+          <!-- Conditional Fixed Comp Input -->
+          <div id="t2-comp-fixed-wrap" class="hidden bg-slatex-50 border border-slatex-200/80 rounded-xl p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t2-fixedComp-num" class="text-sm font-medium text-slatex-800">סכום פיצוי קבוע למייסד</label>
+              <div class="relative flex items-center">
+                <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">₪</span>
+                <input id="t2-fixedComp-num" type="number" min="0" max="1000" step="50" value="250" class="num-input w-24 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-white border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600" dir="ltr" />
+              </div>
+            </div>
+            <input id="t2-fixedComp-range" type="range" min="0" max="1000" step="50" value="250" class="rtl-range w-full" aria-label="סכום פיצוי קבוע למייסד - מודל 2" />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>₪1,000</span>
+              <span>₪0</span>
+            </div>
+          </div>
+
+          <!-- Conditional Annual Rate Input -->
+          <div id="t2-comp-interest-wrap" class="bg-slatex-50 border border-slatex-200/80 rounded-xl p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t2-annualRate-num" class="text-sm font-medium text-slatex-800">ריבית שנתית (לוח שפיצר חודשי)</label>
+              <div class="relative flex items-center">
+                <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">%</span>
+                <input id="t2-annualRate-num" type="number" min="0" max="15" step="0.5" value="5" class="num-input w-24 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-white border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600" dir="ltr" />
+              </div>
+            </div>
+            <input id="t2-annualRate-range" type="range" min="0" max="15" step="0.5" value="5" class="rtl-range w-full" aria-label="ריבית שנתית - מודל 2" />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>15%</span>
+              <span>0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2 Warning Banner (e.g. Spitzer negative amortization guard) -->
+      <div id="t2-alert" class="hidden rounded-xl px-4 py-3 text-sm font-medium border"></div>
+
+      <!-- Tab 2 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">הלוואה נטו למייסד</p>
+          <p id="t2-kpi-loan" class="text-xl sm:text-2xl font-extrabold text-slatex-900 tabular-nums mt-1.5" dir="ltr">₪2,500</p>
+          <p id="t2-kpi-loan-sub" class="text-[11px] text-slatex-500 font-body mt-1">מעבר לחלק ההוגן</p>
+        </article>
+
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">סה"כ החזר למייסד</p>
+          <p id="t2-kpi-payback" class="text-xl sm:text-2xl font-extrabold text-brand-700 tabular-nums mt-1.5" dir="ltr">₪2,646</p>
+          <p id="t2-kpi-payback-sub" class="text-[11px] text-slatex-500 font-body mt-1">כולל ₪146 ריבית</p>
+        </article>
+
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">מספר תשלומים חודשיים</p>
+          <p id="t2-kpi-months" class="text-xl sm:text-2xl font-extrabold text-slatex-900 tabular-nums mt-1.5">27 חודשים</p>
+          <p id="t2-kpi-months-sub" class="text-[11px] text-brand-700 font-semibold mt-1">תשלום אחרון חלקי: ₪46</p>
+        </article>
+
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">עומס חודשי על קופת הוועד</p>
+          <p id="t2-kpi-load" class="text-xl sm:text-2xl font-extrabold text-slatex-900 tabular-nums mt-1.5" dir="ltr">₪1,200</p>
+          <p id="t2-kpi-load-sub" class="text-[11px] text-slatex-500 font-body mt-1">כ-₪17 לדירה בחודש</p>
+        </article>
+      </div>
+
+      <!-- Tab 2 Chart -->
+      <div class="surface-card rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slatex-900">יתרת הלוואה למייסד לאורך חודשי ההחזר</h3>
+            <p id="t2-chart-subtitle" class="text-xs text-slatex-500 font-body mt-0.5">
+              ירידת יתרת הקרן עד לאיפוס מלא של ההלוואה.
+            </p>
+          </div>
+        </div>
+        <div class="chart-container relative h-64 sm:h-80 w-full">
+          <canvas id="chart-committee"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: מימון משולב (קרן הקמה + מייסדים)                             -->
+    <!-- =================================================================== -->
+    <section id="panel-hybrid" role="tabpanel" aria-labelledby="tab-btn-hybrid" class="tab-panel hidden space-y-5">
+
+      <!-- Tab 3 Controls -->
+      <div class="surface-card rounded-2xl p-4 sm:p-6 space-y-6">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slatex-900">מודל 3: מימון משולב (קרן הקמה + מייסדים)</h2>
+          <p class="text-xs sm:text-sm text-slatex-500 font-body mt-0.5">
+            גבייה צנועה מכל דירות הבניין לקרן הקמת תשתית מקטינה משמעותית את ההשקעה הראשונית הנדרשת מהמייסדים ואת מספר המצטרפים הדרוש לאיזון.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Setup Fund Per Apartment -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t3-setupFundPerApt-num" class="text-sm font-semibold text-slatex-800">
+                גבייה מקרן הקמה לדירה
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">₪</span>
+                <input
+                  id="t3-setupFundPerApt-num"
+                  type="number"
+                  min="0"
+                  max="1500"
+                  step="50"
+                  value="500"
+                  class="num-input w-24 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-slatex-50 border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition"
+                  dir="ltr"
+                />
+              </div>
+            </div>
+            <input
+              id="t3-setupFundPerApt-range"
+              type="range"
+              min="0"
+              max="1500"
+              step="50"
+              value="500"
+              class="rtl-range w-full"
+              aria-label="גבייה מקרן הקמה לדירה"
+            />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>₪1,500</span>
+              <span>₪0</span>
+            </div>
+          </div>
+
+          <!-- Joiner Fee (Tab 3) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t3-joinerFee-num" class="text-sm font-semibold text-slatex-800">
+                דמי השתתפות למצטרף חדש
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">₪</span>
+                <input
+                  id="t3-joinerFee-num"
+                  type="number"
+                  min="1000"
+                  max="6000"
+                  step="250"
+                  value="2500"
+                  class="num-input w-24 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-slatex-50 border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition"
+                  dir="ltr"
+                />
+              </div>
+            </div>
+            <input
+              id="t3-joinerFee-range"
+              type="range"
+              min="1000"
+              max="6000"
+              step="250"
+              value="2500"
+              class="rtl-range w-full"
+              aria-label="דמי השתתפות למצטרף חדש - מודל 3"
+            />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>₪6,000</span>
+              <span>₪1,000</span>
+            </div>
+          </div>
+
+          <!-- Joiners Per Year (Tab 3) -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t3-joinersPerYear-num" class="text-sm font-semibold text-slatex-800">
+                קצב מצטרפים בשנה
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input
+                  id="t3-joinersPerYear-num"
+                  type="number"
+                  min="1"
+                  max="15"
+                  step="1"
+                  value="6"
+                  class="num-input w-20 px-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-slatex-50 border border-slatex-200 rounded-lg text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition"
+                  dir="ltr"
+                />
+                <span class="text-xs text-slatex-500">לשנה</span>
+              </div>
+            </div>
+            <input
+              id="t3-joinersPerYear-range"
+              type="range"
+              min="1"
+              max="15"
+              step="1"
+              value="6"
+              class="rtl-range w-full"
+              aria-label="קצב מצטרפים בשנה - מודל 3"
+            />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>15</span>
+              <span>1</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Way Compensation Toggle (Tab 3) -->
+        <div class="pt-4 border-t border-slatex-100 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-sm font-semibold text-slatex-800 block">מנגנון פיצוי למייסדים</span>
+              <span class="text-xs text-slatex-500 font-body">חל על יתרת ההלוואה של המייסדים מעבר לדמי המצטרף</span>
+            </div>
+            <div class="comp-toggle inline-grid grid-cols-3 bg-slatex-100 p-1 rounded-xl gap-1 w-full sm:w-auto" role="radiogroup" aria-label="סוג פיצוי למייסדים - מודל 3">
+              <button type="button" data-tab="t3" data-comp="none" class="comp-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">ללא פיצוי</button>
+              <button type="button" data-tab="t3" data-comp="fixed" class="comp-btn active px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">סכום קבוע (₪)</button>
+              <button type="button" data-tab="t3" data-comp="interest" class="comp-btn px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">ריבית שנתית (%)</button>
+            </div>
+          </div>
+
+          <!-- Conditional Fixed Comp Input -->
+          <div id="t3-comp-fixed-wrap" class="bg-slatex-50 border border-slatex-200/80 rounded-xl p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t3-fixedComp-num" class="text-sm font-medium text-slatex-800">סכום פיצוי קבוע למייסד</label>
+              <div class="relative flex items-center">
+                <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">₪</span>
+                <input id="t3-fixedComp-num" type="number" min="0" max="1000" step="50" value="250" class="num-input w-24 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-white border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600" dir="ltr" />
+              </div>
+            </div>
+            <input id="t3-fixedComp-range" type="range" min="0" max="1000" step="50" value="250" class="rtl-range w-full" aria-label="סכום פיצוי קבוע למייסד - מודל 3" />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>₪1,000</span>
+              <span>₪0</span>
+            </div>
+          </div>
+
+          <!-- Conditional Annual Rate Input -->
+          <div id="t3-comp-interest-wrap" class="hidden bg-slatex-50 border border-slatex-200/80 rounded-xl p-3.5 sm:p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="t3-annualRate-num" class="text-sm font-medium text-slatex-800">שיעור ריבית שנתית (מחושב על מח"מ ההלוואה)</label>
+              <div class="relative flex items-center">
+                <span class="absolute right-3 text-xs font-semibold text-slatex-500 pointer-events-none">%</span>
+                <input id="t3-annualRate-num" type="number" min="0" max="15" step="0.5" value="5" class="num-input w-24 pr-7 pl-2.5 py-1.5 text-sm font-bold text-slatex-900 bg-white border border-slatex-200 rounded-lg text-left tabular-nums focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600" dir="ltr" />
+              </div>
+            </div>
+            <input id="t3-annualRate-range" type="range" min="0" max="15" step="0.5" value="5" class="rtl-range w-full" aria-label="שיעור ריבית שנתית - מודל 3" />
+            <div class="flex justify-between text-[11px] text-slatex-500 tabular-nums" dir="ltr">
+              <span>15%</span>
+              <span>0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3 Contextual Banner -->
+      <div id="t3-alert" class="hidden rounded-xl px-4 py-3 text-sm font-medium border"></div>
+
+      <!-- Tab 3 KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">סה"כ מקרן ההקמה</p>
+          <p id="t3-kpi-fund" class="text-xl sm:text-2xl font-extrabold text-brand-700 tabular-nums mt-1.5" dir="ltr">₪34,500</p>
+          <p id="t3-kpi-fund-sub" class="text-[11px] text-slatex-500 font-body mt-1">58% מעלות הפרויקט</p>
+        </article>
+
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">עלות ראשונית למייסד</p>
+          <p id="t3-kpi-upfront" class="text-xl sm:text-2xl font-extrabold text-slatex-900 tabular-nums mt-1.5" dir="ltr">₪2,125</p>
+          <p id="t3-kpi-upfront-sub" class="text-[11px] text-slatex-500 font-body mt-1">מתוך יתרה של ₪25,500</p>
+        </article>
+
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">עלות נטו סופית למייסד</p>
+          <p id="t3-kpi-net" class="text-xl sm:text-2xl font-extrabold text-slatex-900 tabular-nums mt-1.5" dir="ltr">₪2,125</p>
+          <p id="t3-kpi-net-sub" class="text-[11px] text-slatex-500 font-body mt-1">לאחר החזרים ממצטרפים</p>
+        </article>
+
+        <article class="kpi-card surface-card rounded-2xl p-4">
+          <p class="text-xs font-medium text-slatex-500">מצטרפים נדרשים לאיזון</p>
+          <p id="t3-kpi-joiners" class="text-xl sm:text-2xl font-extrabold text-slatex-900 tabular-nums mt-1.5">0 מצטרפים</p>
+          <p id="t3-kpi-joiners-sub" class="text-[11px] text-brand-700 font-semibold mt-1">מאוזן כבר בהקמה</p>
+        </article>
+      </div>
+
+      <!-- Tab 3 Funding Breakdown + Payback Chart -->
+      <div class="surface-card rounded-2xl p-4 sm:p-6 space-y-5">
+        <!-- Source Breakdown Bar -->
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <span class="font-bold text-slatex-800">חלוקת מימון שלב א'</span>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <span class="inline-flex items-center gap-1.5 text-slatex-700">
+                <span class="w-2.5 h-2.5 rounded-sm bg-sky-600"></span>
+                <span id="t3-bar-fund-label">קרן הקמה: ₪34,500 (58%)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-slatex-700">
+                <span class="w-2.5 h-2.5 rounded-sm bg-slatex-800"></span>
+                <span id="t3-bar-founders-label">מייסדים: ₪25,500 (42%)</span>
+              </span>
+            </div>
+          </div>
+          <div class="h-3.5 w-full bg-slatex-100 rounded-full overflow-hidden flex">
+            <div id="t3-bar-fund" class="bg-sky-600 h-full transition-all duration-200" style="width: 57.5%"></div>
+            <div id="t3-bar-founders" class="bg-slatex-800 h-full transition-all duration-200" style="width: 42.5%"></div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slatex-100">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slatex-900">התקדמות החזר למייסד ועודף לקרן השדרוג לפי מצטרפים</h3>
+              <p id="t3-chart-subtitle" class="text-xs text-slatex-500 font-body mt-0.5">
+                החזר מצטבר למייסד והכנסה לקרן שדרוג הבניין מכל מצטרף חדש.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs text-slatex-600">
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-brand-600"></span>
+                החזר למייסד
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>
+                עודף לקרן שדרוג
+              </span>
+            </div>
+          </div>
+          <div class="chart-container relative h-64 sm:h-80 w-full">
+            <canvas id="chart-hybrid"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="max-w-5xl mx-auto px-4 sm:px-6 pb-8 pt-2 text-center text-xs text-slatex-500 font-body">
+    <p>המחשבון מיועד להשוואה ותכנון פיננסי ראשוני של תשתית טעינה משותפת בבניין. כל הסכומים בש"ח (₪).</p>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slatex-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 opacity-0 pointer-events-none translate-y-3 transition-all duration-200"
+  >
+    <svg class="w-4 h-4 text-brand-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message">הקישור הועתק ללוח! ניתן לשתף ישירות בוואטסאפ.</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
