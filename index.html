@@ -640,8 +640,15 @@
             </p>
           </div>
         </div>
-        <div class="chart-container relative h-64 sm:h-80 w-full">
+        <div id="t2-chart-wrap" class="chart-container relative h-64 sm:h-80 w-full">
           <canvas id="chart-committee"></canvas>
+        </div>
+        <div
+          id="t2-chart-empty"
+          class="hidden h-52 sm:h-64 w-full rounded-xl bg-slatex-50 border border-dashed border-slatex-200 flex flex-col items-center justify-center text-center px-6 gap-2"
+        >
+          <p id="t2-chart-empty-title" class="text-sm sm:text-base font-bold text-slatex-800"></p>
+          <p id="t2-chart-empty-sub" class="text-xs sm:text-sm text-slatex-500 font-body max-w-md"></p>
         </div>
       </div>
     </section>

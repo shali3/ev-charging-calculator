@@ -302,9 +302,13 @@
         if (!VALID_TABS.has(nextTab)) return;
         state.tab = nextTab;
         syncTabUI(nextTab);
-        // Resize visible chart cleanly after panel display toggle
+        // Render/resize visible chart cleanly after panel becomes visible
         requestAnimationFrame(() => {
-          if (charts[nextTab]) charts[nextTab].resize();
+          recalculateAll();
+          if (charts[nextTab]) {
+            charts[nextTab].resize();
+            charts[nextTab].update('none');
+          }
         });
       });
     });
@@ -690,9 +694,16 @@
     };
   }
 
+  function isElementVisible(el) {
+    return Boolean(el && el.offsetParent !== null && el.clientWidth > 0 && el.clientHeight > 0);
+  }
+
   function renderJoinerChart(chartKey, canvasId, result, numFounders, joinerFee) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
+    // Never initialize a new Chart.js instance while its tab panel is display:none
+    if (!charts[chartKey] && !isElementVisible(canvas.parentElement)) return;
+
     const data = buildJoinerChartData(result, numFounders, joinerFee);
 
     const datasets = [
@@ -741,6 +752,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           interaction: {
             mode: 'index',
             intersect: false,
@@ -804,6 +816,7 @@
               beginAtZero: true,
               grid: { color: 'rgba(226, 232, 240, 0.7)' },
               ticks: {
+                precision: 0,
                 font: { size: 11 },
                 callback: (val) => formatNIS(val),
               },
@@ -826,19 +839,38 @@
 
   function renderCommitteeChart(result) {
     const canvas = document.getElementById('chart-committee');
-    if (!canvas) return;
+    const wrap = document.getElementById('t2-chart-wrap');
+    const emptyEl = document.getElementById('t2-chart-empty');
+    const emptyTitle = document.getElementById('t2-chart-empty-title');
+    const emptySub = document.getElementById('t2-chart-empty-sub');
+    if (!canvas || !wrap || !emptyEl) return;
 
-    const labels = result.invalidSpitzer
-      ? []
-      : result.balances.map((_, idx) => (idx === 0 ? 'התחלה' : `חודש ${idx}`));
-    const values = result.invalidSpitzer ? [] : result.balances.map((v) => Math.round(v));
+    // Show clean empty state instead of a broken ₪0..₪1 grid when there is no valid curve
+    if (result.invalidSpitzer || result.loan <= 0) {
+      wrap.classList.add('hidden');
+      emptyEl.classList.remove('hidden');
+      if (result.invalidSpitzer) {
+        emptyTitle.textContent = 'לוח הסילוקין אינו מתכנס בתנאים הנוכחיים';
+        emptySub.textContent =
+          'ההחזר החודשי נמוך או שווה לריבית החודשית הראשונית, ולכן היתרה אינה יורדת. יש להגדיל את ההחזר החודשי או להקטין את הריבית.';
+      } else {
+        emptyTitle.textContent = 'אין יתרת הלוואה להחזר';
+        emptySub.textContent =
+          'העלות הראשונית למייסד אינה עולה על החלק ההוגן, ולכן לא נדרשים תשלומי החזר חודשיים מקופת הוועד.';
+      }
+      return;
+    }
+
+    emptyEl.classList.add('hidden');
+    wrap.classList.remove('hidden');
+
+    // Never initialize a new Chart.js instance while Tab 2 panel is display:none
+    if (!charts.committee && !isElementVisible(wrap)) return;
+
+    const labels = result.balances.map((_, idx) => (idx === 0 ? 'התחלה' : `חודש ${idx}`));
+    const values = result.balances.map((v) => Math.round(v));
 
     if (!charts.committee) {
-      const ctx = canvas.getContext('2d');
-      const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-      gradient.addColorStop(0, 'rgba(5, 150, 105, 0.22)');
-      gradient.addColorStop(1, 'rgba(5, 150, 105, 0.01)');
-
       charts.committee = new Chart(canvas, {
         type: 'line',
         data: {
@@ -848,11 +880,22 @@
               label: 'יתרת הלוואה למייסד',
               data: values,
               borderColor: '#059669',
-              backgroundColor: gradient,
+              backgroundColor(context) {
+                const { ctx, chartArea } = context.chart;
+                if (!chartArea) return 'rgba(5, 150, 105, 0.14)';
+                const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                gradient.addColorStop(0, 'rgba(5, 150, 105, 0.24)');
+                gradient.addColorStop(1, 'rgba(5, 150, 105, 0.02)');
+                return gradient;
+              },
               borderWidth: 2.5,
               fill: true,
-              tension: 0.22,
-              pointRadius: values.length > 40 ? 0 : 2.5,
+              tension: 0,
+              pointRadius(ctx) {
+                const count = ctx.chart.data.labels.length;
+                return count > 30 ? 0 : 2.5;
+              },
+              pointHitRadius: 12,
               pointHoverRadius: 5,
               pointBackgroundColor: '#059669',
             },
@@ -861,6 +904,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: false,
           interaction: {
             mode: 'index',
             intersect: false,
@@ -894,13 +938,16 @@
               grid: { display: false },
               ticks: {
                 font: { size: 11 },
-                maxTicksLimit: 10,
+                maxTicksLimit: 8,
+                autoSkip: true,
+                autoSkipPadding: 12,
               },
             },
             y: {
               beginAtZero: true,
               grid: { color: 'rgba(226, 232, 240, 0.7)' },
               ticks: {
+                precision: 0,
                 font: { size: 11 },
                 callback: (val) => formatNIS(val),
               },
@@ -911,13 +958,15 @@
     } else {
       charts.committee.data.labels = labels;
       charts.committee.data.datasets[0].data = values;
-      charts.committee.data.datasets[0].pointRadius = values.length > 40 ? 0 : 2.5;
     }
 
     charts.committee.$customMeta = {
       startBalance: values.length > 0 ? values[0] : 0,
     };
 
+    if (isElementVisible(wrap) && (charts.committee.width === 0 || charts.committee.height === 0)) {
+      charts.committee.resize();
+    }
     charts.committee.update('none');
   }
 
